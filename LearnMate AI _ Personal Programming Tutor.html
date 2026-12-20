@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LearnMate AI | Personal Programming Tutor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #18243b;
+      --muted: #78859b;
+      --line: #e8edf5;
+      --blue: #5d78e8;
+      --purple: #8870dc;
+      --bg: #f6f8fc;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Manrope', 'DM Sans', sans-serif;
+    }
+
+    code, pre, .font-mono-code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* Subtle custom scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #d5dce8; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #b8c3d6; }
+
+    /* Gradient accents matching original design */
+    .grad-primary {
+      background: linear-gradient(135deg, #587df0 0%, #9674df 100%);
+    }
+    .grad-hero {
+      background: linear-gradient(110deg, #eaf0ff 0%, #f4efff 100%);
+    }
+    .grad-tip {
+      background: linear-gradient(145deg, #f0f3ff 0%, #faf7ff 100%);
+    }
+
+    /* Hero decorative orbs */
+    .orb {
+      position: absolute;
+      border: 1px solid rgba(155, 169, 237, 0.55);
+      border-radius: 50%;
+      transform: rotate(-25deg);
+      pointer-events: none;
+    }
+
+    /* Selection cards */
+    .choice-card {
+      border: 1px solid #edf0f6;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .choice-card:hover {
+      border-color: #c7d1f7;
+      background: #fafbff;
+      transform: translateY(-1px);
+    }
+    .choice-card.selected {
+      border-color: #8799f0;
+      background: #f6f7ff;
+      box-shadow: 0 0 0 3px rgba(135, 153, 240, 0.14);
+    }
+
+    /* Navigation tabs */
+    .nav-btn {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: 11px;
+      color: #71809a;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover {
+      background: #f5f7fc;
+      color: #46546c;
+    }
+    .nav-btn.active {
+      background: #f0f3ff;
+      color: #5672e5;
+    }
+
+    /* Chat bubble code styling */
+    .bubble pre {
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 10px 12px;
+      border-radius: 9px;
+      overflow-x: auto;
+      font-size: 12px;
+      line-height: 1.55;
+      margin: 8px 0 4px;
+    }
+    .bubble code.inline-code {
+      background: #e6ebf7;
+      color: #3a4f9e;
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 11.5px;
+      font-weight: 500;
+    }
+    .user-bubble code.inline-code {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    /* Typing indicator dots */
+    .typing-dots span {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      margin-right: 4px;
+      border-radius: 50%;
+      background: #8b99b5;
+      animation: bounceDot 1.3s infinite ease-in-out;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.16s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.32s; margin-right: 0; }
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: scale(0.75); opacity: 0.45; }
+      40% { transform: scale(1.1); opacity: 1; }
+    }
+
+    /* Fade-in animation for new views/messages */
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-slide {
+      animation: fadeSlide 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row">
+
+  <!-- Mobile Top Header -->
+  <div class="lg:hidden flex items-center justify-between bg-white border-b border-[#e8edf5] px-4 py-3 sticky top-0 z-30">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-xl grad-primary flex items-center justify-center text-white font-display font-extrabold text-base shadow-sm">L</div>
+      <div>
+        <b class="font-display font-extrabold text-sm block leading-tight text-[#18243b]">LearnMate AI</b>
+        <small class="text-[9px] tracking-[1.2px] text-[#9aa5b7] uppercase">Study Companion</small>
+      </div>
+    </div>
+    <button id="mobileMenuBtn" class="p-2 rounded-lg border border-[#e8edf5] text-[#46546c] text-xs font-semibold hover:bg-[#f6f8fc]" aria-label="Toggle Menu">
+      ☰ Menu
+    </button>
+  </div>
+
+  <!-- Sidebar Overlay (Mobile) -->
+  <div id="sidebarOverlay" class="fixed inset-0 bg-[#18243b]/30 backdrop-blur-[2px] z-40 hidden lg:hidden"></div>
+
+  <!-- Sidebar Navigation -->
+  <aside id="sidebar" class="fixed lg:sticky top-0 left-0 h-screen w-[248px] bg-white border-r border-[#e8edf5] px-4 py-6 flex flex-col flex-shrink-0 z-50 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+    <!-- Brand -->
+    <div class="flex items-center justify-between px-1 mb-9">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-[13px] grad-primary flex items-center justify-center text-white font-display font-extrabold text-xl shadow-[0_7px_17px_rgba(101,127,233,0.28)]">L</div>
+        <div>
+          <b class="font-display font-extrabold text-[15px] block leading-tight">LearnMate AI</b>
+          <small class="text-[8px] tracking-[1.3px] text-[#9aa5b7] uppercase">Your Study Companion</small>
+        </div>
+      </div>
+      <button id="closeSidebarBtn" class="lg:hidden text-[#9aa5b7] hover:text-[#18243b] text-lg px-1" aria-label="Close Sidebar">✕</button>
+    </div>
+
+    <!-- Navigation Links -->
+    <div class="text-[9px] font-bold tracking-[1.6px] text-[#a0aabc] px-3 mb-2">WORKSPACE</div>
+    <nav class="space-y-1">
+      <button class="nav-btn active" data-tab="tutor">
+        <span>▣</span>
+        <span>AI Tutor</span>
+      </button>
+      <button class="nav-btn" data-tab="prompt">
+        <span>⚙</span>
+        <span>System Prompt Builder</span>
+      </button>
+      <button class="nav-btn" data-tab="guide">
+        <span>⌘</span>
+        <span>How it works</span>
+      </button>
+    </nav>
+
+    <!-- Active Config Summary -->
+    <div class="mt-6 px-3 py-3 rounded-xl bg-[#f8faff] border border-[#edf1f9]">
+      <div class="text-[9px] font-bold tracking-[1.3px] text-[#8d9ab0] uppercase mb-1.5">Active Setup</div>
+      <div id="sidebarConfigSummary" class="text-[11px] font-semibold text-[#34425a] leading-relaxed">
+        Friendly Tutor<br />Beginner · C
+      </div>
+    </div>
+
+    <!-- Sidebar Footer -->
+    <div class="mt-auto pt-4">
+      <div class="p-4 rounded-[13px] grad-tip mb-4 border border-[#e7ecff]">
+        <b class="font-display font-bold text-xs text-[#18243b]">✦ Learn by thinking</b>
+        <p class="text-[11px] text-[#7e8ba1] leading-relaxed mt-1.5 mb-0">
+          Small hints. Strong concepts. Zero copy-paste answers.
+        </p>
+      </div>
+      <div class="flex items-center gap-2.5 px-1">
+        <div class="w-8 h-8 rounded-full bg-[#e9edff] text-[#5672e5] flex items-center justify-center font-bold text-xs">S</div>
+        <div>
+          <div class="text-[11px] font-bold text-[#18243b]">Student Workspace</div>
+          <div class="text-[10px] text-[#9aa5b7]">First-year programming</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-10 py-6 lg:py-8">
+
+    <!-- Top Header Bar -->
+    <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+      <div>
+        <div class="text-[9px] font-bold tracking-[1.8px] text-[#9ba7b9] uppercase">LEARNING SPACE</div>
+        <h1 id="pageTitle" class="font-display font-extrabold text-[22px] sm:text-[25px] text-[#18243b] mt-0.5">Programming Tutor</h1>
+      </div>
+
+      <!-- Mode Toggle Pill -->
+      <div class="flex items-center gap-2">
+        <button id="modeToggleBtn" class="inline-flex items-center gap-2 text-[11px] font-semibold text-[#46546c] bg-white border border-[#e8edf5] hover:border-[#b7c4f3] rounded-full px-3.5 py-2 shadow-sm transition cursor-pointer" title="Switch between Smart Offline Demo and Live Gemini AI Mode">
+          <span id="modeDot" class="w-2 h-2 rounded-full bg-[#39bd8c]"></span>
+          <span id="modeLabel">Smart Offline Demo</span>
+          <span class="text-[10px] text-[#8d9ab0] pl-1 border-l border-[#e8edf5]">Switch</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- TAB 1: AI TUTOR WORKSPACE                  -->
+    <!-- ========================================== -->
+    <section id="tab-tutor" class="tab-view animate-fade-slide">
+      <!-- Hero Banner -->
+      <div class="grad-hero rounded-[18px] px-6 sm:px-8 py-6 sm:py-7 flex items-center justify-between min-h-[160px] relative overflow-hidden mb-5 border border-[#e6ecff]">
+        <div class="relative z-10 max-w-[500px]">
+          <span class="inline-block text-[9px] font-bold tracking-[1.5px] text-[#647be0] bg-white/75 px-3 py-1 rounded-full uppercase">
+            Personalised Role-Prompted Learning
+          </span>
+          <h2 class="font-display font-extrabold text-[22px] sm:text-[27px] leading-[1.22] tracking-[-0.6px] mt-3 mb-2 text-[#18243b]">
+            Understand the logic.<br />
+            <em class="not-italic text-[#746bd6]">Build the solution.</em>
+          </h2>
+          <p class="text-[12px] sm:text-[13px] text-[#6f7e97] leading-relaxed mb-0">
+            Pick a tutor persona, set your level, and choose C, Python, or Java. Receive progressive hints instead of direct answers.
+          </p>
+        </div>
+
+        <div class="hidden sm:grid w-[155px] h-[125px] place-items-center relative mr-2 flex-shrink-0">
+          <div class="orb w-[150px] h-[80px]"></div>
+          <div class="orb w-[105px] h-[120px]"></div>
+          <div class="relative z-10 w-[64px] h-[64px] rounded-[20px] grad-primary flex items-center justify-center text-white text-2xl shadow-[0_12px_25px_rgba(107,118,217,0.34)]">✦</div>
+          <span class="absolute right-0 top-0 text-[#7d78d8] font-mono-code font-bold text-lg">{ }</span>
+        </div>
+      </div>
+
+      <!-- Configuration Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-5">
+        <!-- Step 01: Persona -->
+        <div class="lg:col-span-7 bg-white border border-[#e8edf5] rounded-[15px] p-5 shadow-[0_5px_18px_rgba(41,60,101,0.04)]">
+          <div class="flex items-center gap-2.5 mb-3.5">
+            <span class="text-[10px] font-bold text-[#7183df] bg-[#f0f2ff] px-2 py-1 rounded-md">01</span>
+            <h3 class="font-display font-bold text-[14px] text-[#18243b] m-0">Choose your tutor persona</h3>
+            <span class="hidden sm:inline text-[11px] text-[#9aa5b7] ml-auto">How should I teach?</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="personaGroup">
+            <button type="button" class="choice-card persona selected" data-persona="friendly">
+              <span class="text-xl block mb-1.5">😊</span>
+              <b class="text-[12px] block text-[#18243b]">Friendly Tutor</b>
+              <small class="text-[10.5px] text-[#8b96a9] leading-snug block mt-1">Warm analogies &amp; gentle hints</small>
+            </button>
+            <button type="button" class="choice-card persona" data-persona="mentor">
+              <span class="text-xl block mb-1.5">🎯</span>
+              <b class="text-[12px] block text-[#18243b]">Strict Mentor</b>
+              <small class="text-[10.5px] text-[#8b96a9] leading-snug block mt-1">Socratic questions &amp; edge cases</small>
+            </button>
+            <button type="button" class="choice-card persona" data-persona="step">
+              <span class="text-xl block mb-1.5">📚</span>
+              <b class="text-[12px] block text-[#18243b]">Step-by-Step</b>
+              <small class="text-[10.5px] text-[#8b96a9] leading-snug block mt-1">Numbered micro-steps &amp; checks</small>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 02: Level & Language -->
+        <div class="lg:col-span-5 bg-white border border-[#e8edf5] rounded-[15px] p-5 shadow-[0_5px_18px_rgba(41,60,101,0.04)]">
+          <div class="flex items-center gap-2.5 mb-3.5">
+            <span class="text-[10px] font-bold text-[#7183df] bg-[#f0f2ff] px-2 py-1 rounded-md">02</span>
+            <h3 class="font-display font-bold text-[14px] text-[#18243b] m-0">Set your learning level</h3>
+          </div>
+          <div class="grid grid-cols-3 gap-2 mb-3.5" id="levelGroup">
+            <button type="button" class="choice-card level selected" data-level="beginner">
+              <span class="text-base block mb-1">🌱</span>
+              <b class="text-[11px] block text-[#18243b]">Beginner</b>
+              <small class="text-[10px] text-[#8b96a9] block mt-0.5">Basics</small>
+            </button>
+            <button type="button" class="choice-card level" data-level="intermediate">
+              <span class="text-base block mb-1">⚡</span>
+              <b class="text-[11px] block text-[#18243b]">Intermed.</b>
+              <small class="text-[10px] text-[#8b96a9] block mt-0.5">Patterns</small>
+            </button>
+            <button type="button" class="choice-card level" data-level="advanced">
+              <span class="text-base block mb-1">🚀</span>
+              <b class="text-[11px] block text-[#18243b]">Advanced</b>
+              <small class="text-[10px] text-[#8b96a9] block mt-0.5">Internals</small>
+            </button>
+          </div>
+
+          <label for="languageSelect" class="block text-[10.5px] font-bold text-[#77849a] mb-1.5">Programming language</label>
+          <select id="languageSelect" class="w-full border border-[#e5ebf5] rounded-lg px-3 py-2 text-[12.5px] font-medium text-[#34425a] bg-white focus:outline-none focus:border-[#899af0] focus:ring-2 focus:ring-[#899af0]/15 cursor-pointer">
+            <option value="C">C</option>
+            <option value="Python">Python</option>
+            <option value="Java">Java</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Chat Panel -->
+      <section class="bg-white border border-[#e8edf5] rounded-[15px] shadow-[0_5px_18px_rgba(41,60,101,0.04)] overflow-hidden flex flex-col">
+        <!-- Chat Header -->
+        <div class="px-5 py-3.5 border-b border-[#eef1f6] flex items-center justify-between gap-2 bg-white">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-[10px] grad-primary flex items-center justify-center text-white text-sm font-bold shadow-sm">✦</div>
+            <div>
+              <h3 class="font-display font-bold text-[13.5px] text-[#18243b] m-0">Your learning conversation</h3>
+              <p id="chatSubtitle" class="text-[11px] text-[#8e9ab0] m-0 mt-0.5">Friendly Tutor · Beginner · C</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="inspectPromptQuickBtn" type="button" class="hidden sm:inline-flex items-center gap-1 border border-[#e5eaf5] bg-white hover:bg-[#f6f8fc] text-[#5d78e8] px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition cursor-pointer">
+              ⚙ View Prompt
+            </button>
+            <button id="resetChatBtn" type="button" class="border-0 bg-[#f5f6fa] hover:bg-[#ebeef7] text-[#6d7a90] px-3 py-1.5 rounded-lg text-[11px] font-semibold transition cursor-pointer">
+              ↻ Reset chat
+            </button>
+          </div>
+        </div>
+
+        <!-- Messages Feed -->
+        <div id="messagesContainer" class="px-4 sm:px-5 py-5 min-h-[290px] max-h-[460px] overflow-y-auto space-y-4 bg-[#fcfdff]">
+          <!-- Rendered dynamically via JS -->
+        </div>
+
+        <!-- Composer -->
+        <form id="chatForm" class="flex items-center gap-2.5 px-4 sm:px-5 py-3 border-t border-[#eff1f6] bg-white">
+          <input
+            id="questionInput"
+            type="text"
+            placeholder="Ask a concept, paste an error, or describe a problem..."
+            autocomplete="off"
+            aria-label="Ask a programming question"
+            class="flex-1 min-w-0 border border-[#e5ebf5] rounded-[10px] px-3.5 py-2.5 text-[13px] text-[#18243b] placeholder-[#9aa5b7] outline-none focus:border-[#899af0] focus:ring-3 focus:ring-[#899af0]/15 transition"
+          />
+          <button
+            id="sendBtn"
+            type="submit"
+            class="grad-primary text-white border-0 rounded-[10px] px-5 py-2.5 text-[12.5px] font-semibold shadow-[0_4px_12px_rgba(93,120,232,0.28)] hover:opacity-95 active:scale-[0.98] transition cursor-pointer flex-shrink-0"
+          >
+            Send ➤
+          </button>
+        </form>
+
+        <div id="chatFooterNote" class="text-center text-[10.5px] text-[#9aa5b7] py-2 bg-white border-t border-[#f4f6fa]">
+          ✦ Guided learning mode · Smart Offline Demo (language-aware progressive hints)
+        </div>
+      </section>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 2: SYSTEM PROMPT BUILDER               -->
+    <!-- ========================================== -->
+    <section id="tab-prompt" class="tab-view hidden animate-fade-slide">
+      <div class="bg-white border border-[#e8edf5] rounded-[16px] p-6 shadow-[0_5px_18px_rgba(41,60,101,0.04)] mb-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <span class="inline-block text-[9px] font-bold tracking-[1.4px] text-[#647be0] bg-[#f0f3ff] px-2.5 py-1 rounded-full uppercase mb-1.5">Live Compiler</span>
+            <h2 class="font-display font-extrabold text-[19px] text-[#18243b] m-0">Generated System Prompt</h2>
+            <p class="text-[12.5px] text-[#78859b] mt-1 mb-0">
+              This role prompt dynamically updates as you change your <b>Persona</b>, <b>Level</b>, or <b>Language</b>. Copy it into any LLM or use it live here.
+            </p>
+          </div>
+          <button id="copyPromptBtn" type="button" class="inline-flex items-center justify-center gap-2 grad-primary text-white text-[12px] font-semibold px-4 py-2.5 rounded-[10px] shadow-sm hover:opacity-95 transition cursor-pointer flex-shrink-0">
+            📋 Copy System Prompt
+          </button>
+        </div>
+
+        <!-- Pedagogical Guardrail Toggles -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+          <label class="flex items-start gap-2.5 p-3 rounded-xl border border-[#edf1f8] bg-[#f9fbff] cursor-pointer">
+            <input id="ruleNoCode" type="checkbox" checked class="mt-0.5 accent-[#5d78e8] w-4 h-4" />
+            <div>
+              <span class="text-[12px] font-bold text-[#18243b] block">No Full Solutions</span>
+              <span class="text-[10.5px] text-[#7e8ba1]">Never output complete runnable answers.</span>
+            </div>
+          </label>
+          <label class="flex items-start gap-2.5 p-3 rounded-xl border border-[#edf1f8] bg-[#f9fbff] cursor-pointer">
+            <input id="ruleAskBack" type="checkbox" checked class="mt-0.5 accent-[#5d78e8] w-4 h-4" />
+            <div>
+              <span class="text-[12px] font-bold text-[#18243b] block">Active Check-in</span>
+              <span class="text-[10.5px] text-[#7e8ba1]">End every turn with one guiding question.</span>
+            </div>
+          </label>
+          <label class="flex items-start gap-2.5 p-3 rounded-xl border border-[#edf1f8] bg-[#f9fbff] cursor-pointer">
+            <input id="ruleCustomToggle" type="checkbox" class="mt-0.5 accent-[#5d78e8] w-4 h-4" />
+            <div>
+              <span class="text-[12px] font-bold text-[#18243b] block">Custom Instruction</span>
+              <span class="text-[10.5px] text-[#7e8ba1]">Append course-specific rules below.</span>
+            </div>
+          </label>
+        </div>
+
+        <div id="customInstructionWrap" class="hidden mb-4">
+          <label for="customInstructionInput" class="block text-[11px] font-bold text-[#5a6982] mb-1.5">Extra Instructor Instructions</label>
+          <textarea id="customInstructionInput" rows="2" placeholder="e.g., Avoid recursion until Week 7. Use examples related to university grading systems." class="w-full border border-[#e5ebf5] rounded-xl px-3.5 py-2.5 text-[12.5px] text-[#18243b] focus:outline-none focus:border-[#899af0]"></textarea>
+        </div>
+
+        <!-- Compiled Output -->
+        <div class="relative">
+          <pre id="compiledPromptOutput" class="bg-[#18243b] text-[#e2e8f0] rounded-[13px] p-5 text-[12px] leading-relaxed overflow-x-auto whitespace-pre-wrap font-mono-code border border-[#24334f]"></pre>
+        </div>
+      </div>
+
+      <!-- Quick Back Button -->
+      <button type="button" class="nav-jump-tutor text-[12px] font-semibold text-[#5d78e8] hover:underline cursor-pointer bg-transparent border-0 p-0">
+        ← Back to AI Tutor Chat
+      </button>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 3: HOW IT WORKS                        -->
+    <!-- ========================================== -->
+    <section id="tab-guide" class="tab-view hidden animate-fade-slide">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+        <div class="bg-white border border-[#e8edf5] rounded-[15px] p-5 shadow-[0_5px_18px_rgba(41,60,101,0.04)]">
+          <div class="w-9 h-9 rounded-xl bg-[#eef2ff] text-[#5d78e8] flex items-center justify-center font-bold text-base mb-3">1</div>
+          <h3 class="font-display font-bold text-[15px] text-[#18243b] mb-1.5">Role-Prompted Personas</h3>
+          <p class="text-[12.5px] text-[#6d7a90] leading-relaxed m-0">
+            First-year students learn differently. <b>Friendly Tutor</b> uses everyday analogies, <b>Strict Mentor</b> pushes Socratic reasoning, and <b>Step-by-Step</b> breaks logic into bite-sized numbered checks.
+          </p>
+        </div>
+
+        <div class="bg-white border border-[#e8edf5] rounded-[15px] p-5 shadow-[0_5px_18px_rgba(41,60,101,0.04)]">
+          <div class="w-9 h-9 rounded-xl bg-[#f3efff] text-[#7c66dc] flex items-center justify-center font-bold text-base mb-3">2</div>
+          <h3 class="font-display font-bold text-[15px] text-[#18243b] mb-1.5">Progressive Hint System</h3>
+          <p class="text-[12.5px] text-[#6d7a90] leading-relaxed m-0">
+            Instead of spoiling the answer immediately, LearnMate reveals only the core idea + <b>Hint 1</b>. Use <b>Next Hint</b> or <b>Show Concept Note</b> only when you genuinely need another nudge.
+          </p>
+        </div>
+
+        <div class="bg-white border border-[#e8edf5] rounded-[15px] p-5 shadow-[0_5px_18px_rgba(41,60,101,0.04)]">
+          <div class="w-9 h-9 rounded-xl bg-[#e9fbf3] text-[#28a675] flex items-center justify-center font-bold text-base mb-3">3</div>
+          <h3 class="font-display font-bold text-[15px] text-[#18243b] mb-1.5">Offline &amp; Live AI Modes</h3>
+          <p class="text-[12.5px] text-[#6d7a90] leading-relaxed m-0">
+            Presentations work instantaneously with <b>Smart Offline Demo</b> across C, Python, and Java. Toggle the top-right status pill to switch into <b>Live AI Mode</b> using the Gemini API and your compiled system prompt.
+          </p>
+        </div>
+      </div>
+
+      <div class="bg-white border border-[#e8edf5] rounded-[15px] p-6 shadow-[0_5px_18px_rgba(41,60,101,0.04)]">
+        <h3 class="font-display font-bold text-[15px] text-[#18243b] mt-0 mb-3">Suggested Demo Questions to Try</h3>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="guide-chip border border-[#e5eafb] bg-[#f8faff] hover:bg-[#eef2ff] text-[#566fd1] text-[12px] font-medium px-3.5 py-2 rounded-full transition cursor-pointer" data-q="What is a variable?">What is a variable?</button>
+          <button type="button" class="guide-chip border border-[#e5eafb] bg-[#f8faff] hover:bg-[#eef2ff] text-[#566fd1] text-[12px] font-medium px-3.5 py-2 rounded-full transition cursor-pointer" data-q="Explain loops">Explain loops</button>
+          <button type="button" class="guide-chip border border-[#e5eafb] bg-[#f8faff] hover:bg-[#eef2ff] text-[#566fd1] text-[12px] font-medium px-3.5 py-2 rounded-full transition cursor-pointer" data-q="What is a pointer?">Pointers / References</button>
+          <button type="button" class="guide-chip border border-[#e5eafb] bg-[#f8faff] hover:bg-[#eef2ff] text-[#566fd1] text-[12px] font-medium px-3.5 py-2 rounded-full transition cursor-pointer" data-q="How do strings work?">Strings</button>
+          <button type="button" class="guide-chip border border-[#e5eafb] bg-[#f8faff] hover:bg-[#eef2ff] text-[#566fd1] text-[12px] font-medium px-3.5 py-2 rounded-full transition cursor-pointer" data-q="Explain recursion">Recursion</button>
+          <button type="button" class="guide-chip border border-[#e5eafb] bg-[#f8faff] hover:bg-[#eef2ff] text-[#566fd1] text-[12px] font-medium px-3.5 py-2 rounded-full transition cursor-pointer" data-q="My code has an error and won't run">Debugging an error</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="text-center text-[#aab3c1] text-[10px] tracking-[1.4px] uppercase mt-7 mb-2">
+      LearnMate AI &nbsp;•&nbsp; First-Year Programming Tutor Prototype
+    </footer>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 bg-[#18243b] text-white text-[12.5px] font-medium px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transform translate-y-2 transition-all duration-200"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ==========================================================
+         1. STATE & CONSTANTS
+      ========================================================== */
+      const state = {
+        persona: "friendly",
+        level: "beginner",
+        language: "C",
+        mode: "offline", // "offline" | "live"
+        activeTab: "tutor",
+        history: [], // Chat history for Live AI mode
+        toastTimer: null,
+        hintRegistry: new Map(), // messageId -> { hints: [], currentHintIndex: number, note: string }
+        msgCounter: 0
+      };
+
+      const PERSONA_META = {
+        friendly: {
+          label: "Friendly Tutor",
+          roleDesc: "patient, encouraging, warm first-year teaching assistant who uses clear everyday analogies",
+          lead: "Great question! Let's make this super clear and friendly.",
+          questionLabel: "Quick thought to try"
+        },
+        mentor: {
+          label: "Strict Mentor",
+          roleDesc: "rigorous Socratic senior engineer who avoids hand-holding, asks pointed questions, and pushes the student to trace edge cases and justify their reasoning",
+          lead: "Let's sharpen your reasoning—don't guess, trace it.",
+          questionLabel: "Challenge question"
+        },
+        step: {
+          label: "Step-by-Step",
+          roleDesc: "structured instructional coach who breaks every concept into small numbered micro-steps and checks understanding after each step",
+          lead: "We'll break this into small, manageable steps.",
+          questionLabel: "Step check"
+        }
+      };
+
+      const LEVEL_META = {
+        beginner: {
+          label: "Beginner",
+          desc: "No prior coding background. Use plain language and concrete analogies."
+        },
+        intermediate: {
+          label: "Intermediate",
+          desc: "Understands basic syntax. Connect concepts to readability, reuse, and common bugs."
+        },
+        advanced: {
+          label: "Advanced",
+          desc: "Ready for deeper internals: memory layout, complexity trade-offs, and language design."
+        }
+      };
+
+      const SUGGESTIONS = [
+        "What is a variable?",
+        "Explain loops",
+        "What is an array?",
+        "How do functions work?",
+        "Explain strings",
+        "Help me debug an error"
+      ];
+
+      /* ==========================================================
+         2. LANGUAGE-AWARE CONCEPT KNOWLEDGE BASE (C, Python, Java)
+      ========================================================== */
+      const CONCEPTS = [
+        {
+          id: "variable",
+          keys: ["variable", "variables", "store value", "data type"],
+          title: "Variables",
+          explain: {
+            beginner: "A variable is a named label for a value your program stores in memory so it can reuse or update it later.",
+            intermediate: "A variable binds a meaningful identifier to a value. Choosing clear names and appropriate types prevents subtle logic bugs.",
+            advanced: "Variables represent named storage locations or object references depending on the language's memory and typing model."
+          },
+          hints: {
+            C: [
+              "Think of a labelled box built strictly for one kind of item (like integers only). Why does C ask for the type first?",
+              "In C, declaring a variable reserves a fixed number of bytes before you put anything inside it.",
+              "Try answering: If you want to store a student's age as a whole number in C, what keyword goes before the name?"
+            ],
+            Python: [
+              "Think of a sticky note attached to a value in memory. Does Python make you lock the sticky note to one data type forever?",
+              "Because Python is dynamically typed, the value itself carries the type—you just assign a name using `=`.",
+              "Try answering: How would you assign the value `18` to a variable named `age` in Python?"
+            ],
+            Java: [
+              "Java is statically typed like C: every variable box must advertise what kind of value it holds at compile time.",
+              "Notice that primitive values (like `int`) store data directly, while object variables store a reference.",
+              "Try answering: If you store a whole number called `age` in Java, what type keyword is required before `age`?"
+            ]
+          },
+          note: {
+            C: "```c\nint age = 18;\n// Static type: 'age' always holds an int\n```",
+            Python: "```python\nage = 18\n# Dynamic typing: no type keyword needed\n```",
+            Java: "```java\nint age = 18;\n// Statically typed primitive variable\n```"
+          }
+        },
+        {
+          id: "loop",
+          keys: ["loop", "loops", "for loop", "while loop", "do while", "repeat"],
+          title: "Loops",
+          explain: {
+            beginner: "A loop lets a program repeat the same block of steps automatically instead of you copying and pasting lines.",
+            intermediate: "Loops manage repetition using a clear entry/exit condition. Picking between `for` and `while` depends on whether you know the count ahead of time.",
+            advanced: "Loops control iterative execution and directly affect time complexity. Off-by-one boundary conditions and loop invariants are key to verifying correctness."
+          },
+          hints: {
+            C: [
+              "Imagine printing numbers from 1 to 5. Which three things must be tracked so it stops at 5 instead of running forever?",
+              "In a C `for` loop, look at the three slots: initialization, condition, and update.",
+              "What happens if you accidentally forget to increment your counter `i++`?"
+            ],
+            Python: [
+              "In Python, you rarely need to manage an index manually when iterating over a sequence.",
+              "Think about `for i in range(5):`—does `range(5)` stop at `5` or just before `5`?",
+              "When would you pick a `while` loop over a `for` loop in Python?"
+            ],
+            Java: [
+              "Java gives you both the classic index-based `for` loop and the enhanced `for-each` loop for collections/arrays.",
+              "Every loop needs a condition that eventually becomes `false`.",
+              "What condition stops a loop after printing numbers 1 through 5 inclusively?"
+            ]
+          },
+          note: {
+            C: "```c\nfor (int i = 1; i <= 5; i++) {\n    // repeats while i <= 5\n}\n```",
+            Python: "```python\nfor i in range(1, 6):\n    # stops before 6 (prints 1..5)\n    pass\n```",
+            Java: "```java\nfor (int i = 1; i <= 5; i++) {\n    // classic counted loop\n}\n```"
+          }
+        },
+        {
+          id: "array",
+          keys: ["array", "arrays", "list", "lists", "index"],
+          title: "Arrays / Lists",
+          explain: {
+            beginner: "An array (or list in Python) stores multiple items in order under a single variable name, each accessible by its position number (index).",
+            intermediate: "Indexed collections let you process many values with a single loop instead of declaring `mark1`, `mark2`, `mark3`.",
+            advanced: "Contiguous array storage enables O(1) index access via address arithmetic, though fixed-size arrays differ from dynamic lists that resize under the hood."
+          },
+          hints: {
+            C: [
+              "Picture a row of numbered lockers holding the same data type. In C, what number is on the very first locker?",
+              "C does not automatically stop you from reading past the end of an array—why is that dangerous?",
+              "If an array holds 5 elements, what is the index of its **last** element?"
+            ],
+            Python: [
+              "In Python, `list` is dynamic—it can grow with `.append()` and even mix data types if needed.",
+              "Python supports negative indexing like `items[-1]`. What element do you think that accesses?",
+              "If a list has 5 items, what indices are valid from left to right?"
+            ],
+            Java: [
+              "In Java, arrays have a fixed length once created, and you can inspect it using `.length`.",
+              "Accessing an invalid index throws an `ArrayIndexOutOfBoundsException` at runtime.",
+              "If `int[] marks = new int[5];`, what is `marks.length` vs the highest valid index?"
+            ]
+          },
+          note: {
+            C: "```c\nint marks[5] = {80, 75, 90, 60, 88};\n// Valid indices: 0 to 4\n```",
+            Python: "```python\nmarks = [80, 75, 90, 60, 88]\n# Valid indices: 0 to 4 (or -1 for last)\n```",
+            Java: "```java\nint[] marks = {80, 75, 90, 60, 88};\n// Valid indices: 0 to marks.length - 1\n```"
+          }
+        },
+        {
+          id: "function",
+          keys: ["function", "functions", "method", "methods", "parameter", "return"],
+          title: "Functions / Methods",
+          explain: {
+            beginner: "A function is a reusable mini-program with a name. You give it inputs, it performs a specific task, and optionally sends back a result.",
+            intermediate: "Functions decompose large programs into small, testable units—reducing duplicated code and clarifying intent.",
+            advanced: "Each function call pushes a stack frame holding local variables and return addresses. Thinking about pure vs side-effecting functions improves reliability."
+          },
+          hints: {
+            C: [
+              "If you calculate a student's average in three places, what benefit do you get by naming that task once?",
+              "Distinguish between **printing** a result inside a function and **returning** it to the caller.",
+              "In C, what return type do you write when a function does not return any value?"
+            ],
+            Python: [
+              "In Python, functions start with `def`. What inputs (parameters) would `add_numbers` need inside its parentheses?",
+              "Without an explicit `return` statement, what special value does a Python function return by default?",
+              "Think: Is it more flexible for a helper function to `print()` or `return` its answer?"
+            ],
+            Java: [
+              "In Java, functions live inside classes and are called **methods**.",
+              "Think about a method's signature: visibility, return type, name, and parameter types.",
+              "What keyword sends the computed answer back to whoever called the method?"
+            ]
+          },
+          note: {
+            C: "```c\nint add(int a, int b) {\n    return a + b;\n}\n```",
+            Python: "```python\ndef add(a, b):\n    return a + b\n```",
+            Java: "```java\nstatic int add(int a, int b) {\n    return a + b;\n}\n```"
+          }
+        },
+        {
+          id: "condition",
+          keys: ["condition", "conditional", "if", "else", "elif", "switch", "boolean"],
+          title: "Conditionals",
+          explain: {
+            beginner: "Conditionals let your program make decisions—like checking whether a student passed before choosing which message to show.",
+            intermediate: "Branching evaluates boolean expressions (`true`/`false`) to control execution paths. Order matters in chained `if / else if` checks.",
+            advanced: "Short-circuit evaluation (`&&`, `||` or `and`, `or`) skips evaluating the right side when the outcome is already determined—useful for safe null/bounds checks."
+          },
+          hints: {
+            C: [
+              "Think about carrying an umbrella: what yes/no question do you check before walking out the door?",
+              "Be careful with `=` (assignment) vs `==` (comparison) inside a condition!",
+              "Which operator checks whether a student's `marks` are at least 40?"
+            ],
+            Python: [
+              "In Python, indentation defines which lines belong inside the `if` block.",
+              "Notice Python uses `elif` instead of `else if`, and English words `and`, `or`, `not`.",
+              "What happens if you check `marks >= 40` before checking `marks >= 90` in an `if/elif` chain?"
+            ],
+            Java: [
+              "Java requires the condition inside `if (...)` to strictly evaluate to a `boolean`—numbers like `1` or `0` won't work.",
+              "When comparing two `String` objects in Java, why shouldn't you rely on `==`?",
+              "What comparison operator checks if `marks` is greater than or equal to 40?"
+            ]
+          },
+          note: {
+            C: "```c\nif (marks >= 40) {\n    // pass branch\n} else {\n    // retry branch\n}\n```",
+            Python: "```python\nif marks >= 40:\n    pass  # pass branch\nelse:\n    pass  # retry branch\n```",
+            Java: "```java\nif (marks >= 40) {\n    // pass branch\n} else {\n    // retry branch\n}\n```"
+          }
+        },
+        {
+          id: "pointer",
+          keys: ["pointer", "pointers", "reference", "references", "address", "memory"],
+          title: "Pointers & References",
+          explain: {
+            beginner: "Instead of storing a value directly, a pointer or reference stores *where* that value lives in memory—like writing down a house address instead of moving the house.",
+            intermediate: "Knowing a value's location lets functions modify existing data or avoid copying huge structures in memory.",
+            advanced: "Explicit pointers (C) give direct address arithmetic and manual memory control, whereas managed references (Python/Java) abstract raw addresses to prevent dangling pointer bugs."
+          },
+          hints: {
+            C: [
+              "A normal `int` variable holds a number like `42`. What does a pointer `int *p` hold instead?",
+              "In C, one operator gets the address (`&`), and another reads the value at that address (`*`).",
+              "Which operator gets the memory address of an existing variable `x`?"
+            ],
+            Python: [
+              "Python does **not** have raw C-style pointers, because names automatically act as **references** to objects.",
+              "If two variables point to the same mutable `list`, what happens when you modify the list through one of them?",
+              "Think: Why doesn't Python let you do arithmetic on memory addresses?"
+            ],
+            Java: [
+              "Java hides raw pointers for safety, using **object references** instead.",
+              "If a reference variable holds `null` and you try to call a method on it, what exception occurs?",
+              "How is passing a primitive `int` different from passing an object reference in Java?"
+            ]
+          },
+          note: {
+            C: "```c\nint x = 10;\nint *p = &x; // p stores x's address\n```",
+            Python: "```python\na = [1, 2]\nb = a  # b references the same list\n```",
+            Java: "```java\nString s = null;\n// reference currently points to nothing\n```"
+          }
+        },
+        {
+          id: "string",
+          keys: ["string", "strings", "char", "text", "null terminator"],
+          title: "Strings",
+          explain: {
+            beginner: "A string is a sequence of characters arranged in order to represent text like names or messages.",
+            intermediate: "How strings work under the hood varies sharply by language—some are mutable character arrays, others are immutable objects.",
+            advanced: "String immutability in Python/Java enables safe sharing and hashing, while C's null-terminated `char[]` gives low overhead at the cost of manual bounds safety."
+          },
+          hints: {
+            C: [
+              "In C, there is no built-in `string` type—text is stored as an array of `char`.",
+              "How does a function like `printf` know where the word ends inside a character array?",
+              "What special single-character marker ends every C string?"
+            ],
+            Python: [
+              "In Python, strings are **immutable**: once created, you can't change one letter in place like `name[0] = 'K'`.",
+              "Because strings are sequences, you can slice them with `name[0:2]`.",
+              "If you want a modified version of a string in Python, what must you create?"
+            ],
+            Java: [
+              "In Java, `String` is a class (not a primitive) and its objects are **immutable**.",
+              "To compare text content rather than memory addresses, Java provides `.equals(...)`.",
+              "Why is `s1.equals(s2)` preferred over `s1 == s2` for comparing two Java strings?"
+            ]
+          },
+          note: {
+            C: "```c\nchar name[] = \"Ravi\";\n// Stored as: 'R', 'a', 'v', 'i', '\\0'\n```",
+            Python: "```python\nname = \"Ravi\"\n# Immutable sequence of characters\n```",
+            Java: "```java\nString name = \"Ravi\";\n// Immutable String object; use .equals()\n```"
+          }
+        },
+        {
+          id: "recursion",
+          keys: ["recursion", "recursive", "base case", "call stack"],
+          title: "Recursion",
+          explain: {
+            beginner: "Recursion is when a function solves a problem by calling itself on a slightly smaller version of the same problem.",
+            intermediate: "Every recursive solution needs two parts: a **base case** to stop, and a **recursive step** that moves closer to that base case.",
+            advanced: "Each recursive call consumes a frame on the call stack. Without a reachable base case, you trigger a stack overflow."
+          },
+          hints: {
+            C: [
+              "Imagine opening nested gift boxes, each holding a smaller box. What keeps you from opening boxes forever?",
+              "What happens to the C call stack if a recursive function has no stopping condition?",
+              "What is the technical name for the condition that stops recursive calls?"
+            ],
+            Python: [
+              "Every recursive call should shrink the input (for example, `n - 1`).",
+              "Python even has a default recursion depth limit to protect memory from infinite recursion.",
+              "For a factorial function `fact(n)`, what is the simplest base case where you already know the answer?"
+            ],
+            Java: [
+              "Like nested Russian dolls, each call must shrink the problem toward a trivial case.",
+              "If the base case is never hit, Java throws a `StackOverflowError`.",
+              "Identify the two essential parts every recursive Java method must include."
+            ]
+          },
+          note: {
+            C: "```c\n// Concept: base case + smaller call\nif (n <= 1) return 1;\nreturn n * fact(n - 1);\n```",
+            Python: "```python\n# Concept: base case + smaller call\nif n <= 1:\n    return 1\nreturn n * fact(n - 1)\n```",
+            Java: "```java\n// Concept: base case + smaller call\nif (n <= 1) return 1;\nreturn n * fact(n - 1);\n```"
+          }
+        },
+        {
+          id: "oop",
+          keys: ["class", "object", "oop", "oops", "object oriented", "struct"],
+          title: "Classes & Objects",
+          explain: {
+            beginner: "A class is a blueprint (like a design for a Student record), and an object is one real item built from that blueprint.",
+            intermediate: "OOP bundles data (attributes/fields) together with behavior (methods) so code mirrors real-world concepts cleanly.",
+            advanced: "Encapsulation, inheritance, and polymorphism help manage complexity in larger systems—though procedural C uses `struct` to group data without built-in methods."
+          },
+          hints: {
+            C: [
+              "Standard C is procedural, so it does not have `class`—what keyword does C use to group different fields together into one record?",
+              "Think of a student record containing a name, roll number, and marks.",
+              "How do you pass a `struct` to a function in C without copying all its fields?"
+            ],
+            Python: [
+              "In Python, `class` creates a blueprint, and `__init__` runs when a new object is created.",
+              "What does the `self` parameter represent inside a Python class method?",
+              "Can you name two attributes a `Student` class should store?"
+            ],
+            Java: [
+              "In Java, almost everything lives inside a `class`.",
+              "A **constructor** shares the same name as the class and initializes a new object's fields.",
+              "Why do we often mark fields `private` and access them via methods (encapsulation)?"
+            ]
+          },
+          note: {
+            C: "```c\nstruct Student {\n    int roll;\n    float marks;\n};\n```",
+            Python: "```python\nclass Student:\n    def __init__(self, name):\n        self.name = name\n```",
+            Java: "```java\nclass Student {\n    private String name;\n    Student(String name) { this.name = name; }\n}\n```"
+          }
+        }
+      ];
+
+      /* ==========================================================
+         3. EXPLICIT DOM CACHE
+      ========================================================== */
+      const dom = {
+        sidebar: document.getElementById("sidebar"),
+        sidebarOverlay: document.getElementById("sidebarOverlay"),
+        mobileMenuBtn: document.getElementById("mobileMenuBtn"),
+        closeSidebarBtn: document.getElementById("closeSidebarBtn"),
+        navBtns: document.querySelectorAll(".nav-btn"),
+        tabViews: {
+          tutor: document.getElementById("tab-tutor"),
+          prompt: document.getElementById("tab-prompt"),
+          guide: document.getElementById("tab-guide")
+        },
+        pageTitle: document.getElementById("pageTitle"),
+        sidebarConfigSummary: document.getElementById("sidebarConfigSummary"),
+        modeToggleBtn: document.getElementById("modeToggleBtn"),
+        modeDot: document.getElementById("modeDot"),
+        modeLabel: document.getElementById("modeLabel"),
+        personaBtns: document.querySelectorAll(".persona"),
+        levelBtns: document.querySelectorAll(".level"),
+        languageSelect: document.getElementById("languageSelect"),
+        chatSubtitle: document.getElementById("chatSubtitle"),
+        messagesContainer: document.getElementById("messagesContainer"),
+        chatForm: document.getElementById("chatForm"),
+        questionInput: document.getElementById("questionInput"),
+        sendBtn: document.getElementById("sendBtn"),
+        resetChatBtn: document.getElementById("resetChatBtn"),
+        inspectPromptQuickBtn: document.getElementById("inspectPromptQuickBtn"),
+        chatFooterNote: document.getElementById("chatFooterNote"),
+        // System Prompt Builder DOM
+        compiledPromptOutput: document.getElementById("compiledPromptOutput"),
+        copyPromptBtn: document.getElementById("copyPromptBtn"),
+        ruleNoCode: document.getElementById("ruleNoCode"),
+        ruleAskBack: document.getElementById("ruleAskBack"),
+        ruleCustomToggle: document.getElementById("ruleCustomToggle"),
+        customInstructionWrap: document.getElementById("customInstructionWrap"),
+        customInstructionInput: document.getElementById("customInstructionInput"),
+        toast: document.getElementById("toast")
+      };
+
+      /* ==========================================================
+         4. UTILITIES (Toast, Safe Formatting, Clipboard)
+      ========================================================== */
+      function showToast(msg) {
+        dom.toast.textContent = msg;
+        dom.toast.classList.remove("opacity-0", "translate-y-2", "pointer-events-none");
+        clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => {
+          dom.toast.classList.add("opacity-0", "translate-y-2", "pointer-events-none");
+        }, 2400);
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      // Safely formats fenced code blocks, inline code, **bold**, and newlines
+      function formatMessageHtml(text) {
+        const parts = text.split(/(```[\w]*\n[\s\S]*?```)/g);
+        return parts
+          .map((part) => {
+            if (part.startsWith("```") && part.endsWith("```")) {
+              const codeContent = part.replace(/^```[\w]*\n/, "").replace(/```$/, "");
+              return `<pre><code>${escapeHtml(codeContent.trimEnd())}</code></pre>`;
+            }
+            let safe = escapeHtml(part);
+            safe = safe.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+            safe = safe.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+            safe = safe.replace(/\n/g, "<br>");
+            return safe;
+          })
+          .join("");
+      }
+
+      function copyToClipboard(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("Copied System Prompt to clipboard!");
+        } catch {
+          showToast("Could not copy automatically. Please select & copy.");
+        }
+        document.body.removeChild(ta);
+      }
+
+      /* ==========================================================
+         5. SYSTEM PROMPT COMPILER
+      ========================================================== */
+      function buildSystemPrompt() {
+        const p = PERSONA_META[state.persona];
+        const l = LEVEL_META[state.level];
+        const rules = [
+          `1. Language Focus: Always frame examples, mental models, and syntax in ${state.language}.`,
+          `2. Progressive Hints: Start with a concise explanation tailored to a ${l.label} student plus ONLY ONE hint.`,
+          `3. Never overwhelm: Keep responses readable, encouraging, and focused on a single concept at a time.`
+        ];
+
+        if (dom.ruleNoCode.checked) {
+          rules.push(`4. Strict "Hints, Not Answers" Rule: Do NOT provide complete, copy-pasteable solutions to programming problems.`);
+        }
+        if (dom.ruleAskBack.checked) {
+          rules.push(`5. Active Learning Check: End every response with one short guiding question for the student to answer.`);
+        }
+        if (dom.ruleCustomToggle.checked && dom.customInstructionInput.value.trim()) {
+          rules.push(`6. Instructor Override: ${dom.customInstructionInput.value.trim()}`);
+        }
+
+        return [
+          `ROLE: You are LearnMate AI, a ${p.roleDesc}.`,
+          `TARGET AUDIENCE: First-year programming students (${l.label} level).`,
+          `LEVEL GUIDANCE: ${l.desc}`,
+          `LANGUAGE: ${state.language}`,
+          ``,
+          `PEDAGOGICAL RULES:`,
+          ...rules
+        ].join("\n");
+      }
+
+      function updateUIState() {
+        const pLabel = PERSONA_META[state.persona].label;
+        const lLabel = LEVEL_META[state.level].label;
+        const subtitleText = `${pLabel} · ${lLabel} · ${state.language}`;
+
+        dom.chatSubtitle.textContent = subtitleText;
+        dom.sidebarConfigSummary.innerHTML = `${pLabel}<br>${lLabel} · ${state.language}`;
+        dom.compiledPromptOutput.textContent = buildSystemPrompt();
+
+        if (state.mode === "live") {
+          dom.modeDot.className = "w-2 h-2 rounded-full bg-[#5d78e8] animate-pulse";
+          dom.modeLabel.textContent = "Live AI Mode (Gemini)";
+          dom.chatFooterNote.textContent = `✦ Live AI Mode · Powered by Gemini using your compiled ${pLabel} prompt`;
+        } else {
+          dom.modeDot.className = "w-2 h-2 rounded-full bg-[#39bd8c]";
+          dom.modeLabel.textContent = "Smart Offline Demo";
+          dom.chatFooterNote.textContent = `✦ Guided learning mode · Smart Offline Demo (${state.language} progressive hints)`;
+        }
+      }
+
+      /* ==========================================================
+         6. NAVIGATION & SIDEBAR
+      ========================================================== */
+      function switchTab(tabKey) {
+        state.activeTab = tabKey;
+        const titles = {
+          tutor: "Programming Tutor",
+          prompt: "System Prompt Builder",
+          guide: "How It Works"
+        };
+        dom.pageTitle.textContent = titles[tabKey] || "Programming Tutor";
+
+        dom.navBtns.forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.tab === tabKey);
+        });
+
+        Object.entries(dom.tabViews).forEach(([key, el]) => {
+          el.classList.toggle("hidden", key !== tabKey);
+        });
+
+        // Close mobile drawer if open
+        dom.sidebar.classList.add("-translate-x-full");
+        dom.sidebarOverlay.classList.add("hidden");
+      }
+
+      /* ==========================================================
+         7. OFFLINE CONCEPT ENGINE (Progressive Hints)
+      ========================================================== */
+      function generateOfflineResponse(query) {
+        const lower = query.toLowerCase();
+        const p = PERSONA_META[state.persona];
+        const concept = CONCEPTS.find((c) => c.keys.some((k) => lower.includes(k)));
+
+        if (concept) {
+          const core = concept.explain[state.level];
+          const hints = concept.hints[state.language] || concept.hints.C;
+          const note = concept.note[state.language] || concept.note.C;
+
+          let body = "";
+          if (state.persona === "step") {
+            body = `${p.lead}\n\n**Step 1 — Core idea (${concept.title}):** ${core}\n**Step 2 — First hint:** ${hints[0]}`;
+          } else if (state.persona === "mentor") {
+            body = `${p.lead}\n\n${core}\n\n💡 **Hint 1:** ${hints[0]}`;
+          } else {
+            body = `${p.lead}\n\nAt a **${LEVEL_META[state.level].label}** level: ${core}\n\n💡 **Hint 1:** ${hints[0]}`;
+          }
+
+          return { text: body, hints, note, title: concept.title };
+        }
+
+        if (/error|bug|crash|not work|fail|debug|syntax|exception/.test(lower)) {
+          const hints = [
+            "Read the very first error message line by line—later errors are often just side effects.",
+            `Check the exact line number reported and inspect nearby syntax (semicolons, brackets, or indentation in ${state.language}).`,
+            "Print or trace the value of your key variable right *before* the failing line."
+          ];
+          return {
+            text: `${p.lead}\n\nDebugging is detective work—don't change lines randomly!\n\n💡 **Hint 1:** ${hints[0]}`,
+            hints,
+            note: `In ${state.language}, isolate the smallest line that fails and state what you *expected* vs what *actually* happened.`,
+            title: "Debugging Strategy"
+          };
+        }
+
+        if (/program|code|write|solve|output|assign|homework/.test(lower)) {
+          const hints = [
+            "Identify the **input**: what data does the program need to start?",
+            "Describe the **processing** in plain English (no code yet!): what steps transform the input?",
+            "Verify the expected **output** with one tiny test case by hand."
+          ];
+          return {
+            text: `${p.lead}\n\nI won't write the full ${state.language} solution for you—let's design the logic together first.\n\n💡 **Hint 1:** ${hints[0]}`,
+            hints,
+            note: `Always sketch **Input → Process → Output** before typing syntax in ${state.language}.`,
+            title: "Problem-Solving Plan"
+          };
+        }
+
+        return {
+          text: `${p.lead}\n\nI can help you explore **${state.language}** without giving away the answer.\n\nTry asking about **variables, loops, arrays, functions, conditionals, pointers, strings, recursion, or classes & objects**—or paste an error message!`,
+          hints: [],
+          note: "",
+          title: "General Guidance"
+        };
+      }
+
+      /* ==========================================================
+         8. LIVE AI MODE (Gemini API)
+      ========================================================== */
+      async function callGeminiTutor(userQuery) {
+        const apiKey = ""; // Leave empty so Canvas injects the key at runtime
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+        const contents = state.history.map((item) => ({
+          role: item.role,
+          parts: [{ text: item.text }]
+        }));
+        contents.push({ role: "user", parts: [{ text: userQuery }] });
+
+        const payload = {
+          contents,
+          systemInstruction: {
+            parts: [{ text: buildSystemPrompt() }]
+          }
+        };
+
+        const delays = [1000, 2000, 4000];
+        let lastError = null;
+
+        for (let attempt = 0; attempt <= delays.length; attempt++) {
+          try {
+            const response = await fetch(apiUrl, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            });
+            if (!response.ok) {
+              throw new Error(`API returned status ${response.status}`);
+            }
+            const data = await response.json();
+            const replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!replyText) throw new Error("Empty model response");
+
+            // Track conversation history
+            state.history.push({ role: "user", text: userQuery });
+            state.history.push({ role: "model", text: replyText });
+            return replyText;
+          } catch (err) {
+            lastError = err;
+            if (attempt < delays.length) {
+              await new Promise((res) => setTimeout(res, delays[attempt]));
+            }
+          }
+        }
+        throw lastError;
+      }
+
+      /* ==========================================================
+         9. CHAT RENDERING
+      ========================================================== */
+      function scrollToBottom() {
+        dom.messagesContainer.scrollTop = dom.messagesContainer.scrollHeight;
+      }
+
+      function renderSuggestions() {
+        const wrap = document.createElement("div");
+        wrap.className = "suggestions flex flex-wrap gap-2 pl-9 sm:pl-10 pt-1";
+        SUGGESTIONS.forEach((q) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.dataset.q = q;
+          btn.textContent = q;
+          btn.className = "bg-white border border-[#e5eafb] hover:border-[#b9c6f5] hover:bg-[#f4f7ff] text-[#5e74d4] rounded-full px-3 py-1.5 text-[11px] font-medium transition cursor-pointer";
+          wrap.appendChild(btn);
+        });
+        dom.messagesContainer.appendChild(wrap);
+      }
+
+      function addMessage(text, who, progressiveMeta = null) {
+        const msgId = `msg-${++state.msgCounter}`;
+        const row = document.createElement("div");
+        row.className = `flex gap-2.5 animate-fade-slide ${who === "user" ? "ml-auto flex-row-reverse max-w-[85%]" : "max-w-[92%] sm:max-w-[86%]"}`;
+        row.dataset.msgId = msgId;
+
+        const icon = document.createElement("div");
+        icon.className = who === "tutor"
+          ? "w-7 h-7 rounded-[9px] grad-primary text-white flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5 shadow-sm"
+          : "w-7 h-7 rounded-[9px] bg-[#e9edff] text-[#5873df] flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5";
+        icon.textContent = who === "tutor" ? "✦" : "S";
+
+        const wrap = document.createElement("div");
+        wrap.className = "min-w-0";
+
+        const sender = document.createElement("span");
+        sender.className = `block text-[9px] tracking-[1px] font-bold text-[#8794aa] mb-1 uppercase ${who === "user" ? "text-right" : ""}`;
+        sender.textContent = who === "tutor" ? "LearnMate" : "You";
+
+        const bubble = document.createElement("div");
+        bubble.className = who === "tutor"
+          ? "bubble bg-[#f3f5fc] border border-[#edf0f8] rounded-[4px_13px_13px_13px] px-3.5 py-2.5 text-[12.5px] leading-relaxed text-[#39475e]"
+          : "bubble user-bubble bg-[#637ee7] border border-[#637ee7] text-white rounded-[13px_4px_13px_13px] px-3.5 py-2.5 text-[12.5px] leading-relaxed";
+        bubble.innerHTML = formatMessageHtml(text);
+
+        wrap.append(sender, bubble);
+
+        // Progressive Hint Controls for Tutor Messages
+        if (who === "tutor" && progressiveMeta && (progressiveMeta.hints.length > 1 || progressiveMeta.note)) {
+          state.hintRegistry.set(msgId, {
+            hints: progressiveMeta.hints,
+            currentHintIndex: 0, // Hint 0 is already shown
+            note: progressiveMeta.note,
+            noteShown: false
+          });
+
+          const extrasContainer = document.createElement("div");
+          extrasContainer.className = "extras-box space-y-2 mt-2";
+          bubble.appendChild(extrasContainer);
+
+          const actionsRow = document.createElement("div");
+          actionsRow.className = "flex flex-wrap gap-1.5 mt-2";
+
+          if (progressiveMeta.hints.length > 1) {
+            const nextHintBtn = document.createElement("button");
+            nextHintBtn.type = "button";
+            nextHintBtn.dataset.action = "next-hint";
+            nextHintBtn.dataset.target = msgId;
+            nextHintBtn.className = "text-[11px] font-semibold bg-white border border-[#dce4fb] hover:border-[#899af0] text-[#556fd4] px-2.5 py-1 rounded-lg transition cursor-pointer";
+            nextHintBtn.textContent = "💡 Next Hint";
+            actionsRow.appendChild(nextHintBtn);
+          }
+
+          if (progressiveMeta.note) {
+            const noteBtn = document.createElement("button");
+            noteBtn.type = "button";
+            noteBtn.dataset.action = "show-note";
+            noteBtn.dataset.target = msgId;
+            noteBtn.className = "text-[11px] font-semibold bg-white border border-[#e3e7f0] hover:border-[#b7c0d4] text-[#55637a] px-2.5 py-1 rounded-lg transition cursor-pointer";
+            noteBtn.textContent = "👀 Show Concept Note";
+            actionsRow.appendChild(noteBtn);
+          }
+
+          wrap.appendChild(actionsRow);
+        }
+
+        const time = document.createElement("span");
+        time.className = `block text-[9px] text-[#aab3c1] mt-1 ${who === "user" ? "text-right" : ""}`;
+        time.textContent = "Just now";
+        wrap.appendChild(time);
+
+        row.append(icon, wrap);
+        dom.messagesContainer.appendChild(row);
+        scrollToBottom();
+      }
+
+      function showTypingIndicator() {
+        const row = document.createElement("div");
+        row.id = "typingIndicator";
+        row.className = "flex gap-2.5 items-start max-w-[70%] animate-fade-slide";
+        row.innerHTML = `
+          <div class="w-7 h-7 rounded-[9px] grad-primary text-white flex items-center justify-center text-xs font-bold flex-shrink-0">✦</div>
+          <div class="bg-[#f3f5fc] border border-[#edf0f8] rounded-[4px_13px_13px_13px] px-4 py-3 typing-dots">
+            <span></span><span></span><span></span>
+          </div>
+        `;
+        dom.messagesContainer.appendChild(row);
+        scrollToBottom();
+      }
+
+      function removeTypingIndicator() {
+        const el = document.getElementById("typingIndicator");
+        if (el) el.remove();
+      }
+
+      function initWelcomeMessage() {
+        dom.messagesContainer.innerHTML = "";
+        state.history = [];
+        state.hintRegistry.clear();
+        addMessage(
+          `Hi there! 👋 I'm ready to help you master **${state.language}** using progressive hints—never full copy-paste answers.\n\nPick a topic below or ask your own question!`,
+          "tutor"
+        );
+        renderSuggestions();
+      }
+
+      async function handleAsk(rawQuery) {
+        const q = rawQuery.trim();
+        if (!q) return;
+
+        addMessage(q, "user");
+        dom.questionInput.value = "";
+        dom.sendBtn.disabled = true;
+        showTypingIndicator();
+
+        if (state.mode === "live") {
+          try {
+            const replyText = await callGeminiTutor(q);
+            removeTypingIndicator();
+            addMessage(replyText, "tutor");
+          } catch {
+            removeTypingIndicator();
+            const fallback = generateOfflineResponse(q);
+            addMessage(
+              `*(Live AI unavailable right now — seamlessly switched to Smart Offline Demo.)*\n\n${fallback.text}`,
+              "tutor",
+              fallback
+            );
+            showToast("Live AI unavailable — using Smart Offline Demo.");
+          }
+        } else {
+          setTimeout(() => {
+            removeTypingIndicator();
+            const res = generateOfflineResponse(q);
+            addMessage(res.text, "tutor", res);
+          }, 420);
+        }
+
+        dom.sendBtn.disabled = false;
+        dom.questionInput.focus();
+      }
+
+      /* ==========================================================
+         10. EVENT LISTENERS (Delegated & Clean)
+      ========================================================== */
+      // Sidebar mobile toggle
+      dom.mobileMenuBtn.addEventListener("click", () => {
+        dom.sidebar.classList.remove("-translate-x-full");
+        dom.sidebarOverlay.classList.remove("hidden");
+      });
+      const closeDrawer = () => {
+        dom.sidebar.classList.add("-translate-x-full");
+        dom.sidebarOverlay.classList.add("hidden");
+      };
+      dom.closeSidebarBtn.addEventListener("click", closeDrawer);
+      dom.sidebarOverlay.addEventListener("click", closeDrawer);
+
+      // Tab switching
+      dom.navBtns.forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+      dom.inspectPromptQuickBtn.addEventListener("click", () => switchTab("prompt"));
+      document.querySelector(".nav-jump-tutor").addEventListener("click", () => switchTab("tutor"));
+
+      // Mode toggle (Offline <-> Live AI)
+      dom.modeToggleBtn.addEventListener("click", () => {
+        state.mode = state.mode === "offline" ? "live" : "offline";
+        updateUIState();
+        showToast(
+          state.mode === "live"
+            ? "Switched to Live AI Mode (Gemini)"
+            : "Switched to Smart Offline Demo"
+        );
+      });
+
+      // Persona selector
+      dom.personaBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          dom.personaBtns.forEach((b) => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          state.persona = btn.dataset.persona;
+          updateUIState();
+          showToast(`Persona set to ${PERSONA_META[state.persona].label}`);
+        });
+      });
+
+      // Level selector
+      dom.levelBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          dom.levelBtns.forEach((b) => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          state.level = btn.dataset.level;
+          updateUIState();
+        });
+      });
+
+      // Language selector
+      dom.languageSelect.addEventListener("change", (e) => {
+        state.language = e.target.value;
+        updateUIState();
+        showToast(`Switched examples & hints to ${state.language}`);
+      });
+
+      // Chat form submission
+      dom.chatForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        handleAsk(dom.questionInput.value);
+      });
+
+      // Reset chat
+      dom.resetChatBtn.addEventListener("click", () => {
+        initWelcomeMessage();
+        showToast("Chat reset cleanly.");
+      });
+
+      // Event Delegation for Suggestion Chips & Progressive Hint Buttons
+      dom.messagesContainer.addEventListener("click", (e) => {
+        const target = e.target.closest("button");
+        if (!target) return;
+
+        // Suggestion chip clicked
+        if (target.dataset.q) {
+          handleAsk(target.dataset.q);
+          return;
+        }
+
+        // Progressive "Next Hint" clicked
+        if (target.dataset.action === "next-hint") {
+          const msgId = target.dataset.target;
+          const entry = state.hintRegistry.get(msgId);
+          if (!entry) return;
+
+          entry.currentHintIndex += 1;
+          const msgRow = dom.messagesContainer.querySelector(`[data-msg-id="${msgId}"]`);
+          const extras = msgRow?.querySelector(".extras-box");
+          if (extras && entry.hints[entry.currentHintIndex]) {
+            const div = document.createElement("div");
+            div.className = "pt-2 border-t border-[#e3e8f5] text-[12px] animate-fade-slide";
+            div.innerHTML = formatMessageHtml(
+              `💡 **Hint ${entry.currentHintIndex + 1}:** ${entry.hints[entry.currentHintIndex]}`
+            );
+            extras.appendChild(div);
+            scrollToBottom();
+          }
+
+          if (entry.currentHintIndex >= entry.hints.length - 1) {
+            target.disabled = true;
+            target.textContent = "✓ All hints shown";
+            target.classList.add("opacity-50", "cursor-default");
+          }
+          return;
+        }
+
+        // "Show Concept Note" clicked
+        if (target.dataset.action === "show-note") {
+          const msgId = target.dataset.target;
+          const entry = state.hintRegistry.get(msgId);
+          if (!entry || entry.noteShown) return;
+
+          entry.noteShown = true;
+          const msgRow = dom.messagesContainer.querySelector(`[data-msg-id="${msgId}"]`);
+          const extras = msgRow?.querySelector(".extras-box");
+          if (extras) {
+            const div = document.createElement("div");
+            div.className = "pt-2 border-t border-[#e3e8f5] text-[12px] animate-fade-slide";
+            div.innerHTML = formatMessageHtml(`📘 **${state.language} Concept Note:**\n${entry.note}`);
+            extras.appendChild(div);
+            scrollToBottom();
+          }
+          target.disabled = true;
+          target.textContent = "✓ Note shown";
+          target.classList.add("opacity-50", "cursor-default");
+        }
+      });
+
+      // Guide Tab suggestion chips
+      document.querySelectorAll(".guide-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          switchTab("tutor");
+          handleAsk(chip.dataset.q);
+        });
+      });
+
+      // System Prompt Builder controls
+      [dom.ruleNoCode, dom.ruleAskBack].forEach((el) => {
+        el.addEventListener("change", updateUIState);
+      });
+      dom.ruleCustomToggle.addEventListener("change", () => {
+        dom.customInstructionWrap.classList.toggle("hidden", !dom.ruleCustomToggle.checked);
+        updateUIState();
+      });
+      dom.customInstructionInput.addEventListener("input", updateUIState);
+      dom.copyPromptBtn.addEventListener("click", () => {
+        copyToClipboard(buildSystemPrompt());
+      });
+
+      /* ==========================================================
+         11. INITIALIZATION
+      ========================================================== */
+      updateUIState();
+      initWelcomeMessage();
+    })();
+  </script>
+</body>
+</html>
